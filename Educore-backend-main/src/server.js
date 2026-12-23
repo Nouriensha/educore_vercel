@@ -62,7 +62,7 @@ const start = async () => {
     logger.error('[VIDEO RECOVERY] Startup self-healing recovery failed', { error: err.message });
   });
 
-  server = app.listen(env.port, () => {
+  server = app.listen(env.port, '0.0.0.0', () => {
     logger.info(`EduCore LMS API listening on port ${env.port}`, {
       environment: env.nodeEnv,
       port: env.port

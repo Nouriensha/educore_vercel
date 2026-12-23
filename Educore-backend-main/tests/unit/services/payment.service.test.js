@@ -125,7 +125,11 @@ describe('Payment Service Comprehensive Unit Tests', () => {
 
       await expect(paymentService.handleWebhook(payload, rawBody, signature))
         .rejects
-        .toThrow('Webhook secret is not configured');
+        .toMatchObject({
+          statusCode: 503,
+          message: 'Payment services are temporarily unavailable',
+          code: 'PAYMENT_SERVICE_UNAVAILABLE'
+        });
     });
 
     test('should throw error when webhook signature does not match expected HMAC digest', async () => {
@@ -856,7 +860,11 @@ describe('Payment Service Comprehensive Unit Tests', () => {
         razorpay_order_id: 'order_123',
         razorpay_payment_id: 'pay_123',
         razorpay_signature: 'sig_123'
-      })).rejects.toThrow('Razorpay secret key not configured');
+      })).rejects.toMatchObject({
+        statusCode: 503,
+        message: 'Payment services are temporarily unavailable',
+        code: 'PAYMENT_SERVICE_UNAVAILABLE'
+      });
     });
 
     test('should throw error on invalid payment signature', async () => {

@@ -1031,6 +1031,10 @@ const getRefundFailureMessage = (error) => (
 );
 
 const createRazorpayRefund = async ({ payment, reason }) => {
+  if (!razorpay) {
+    throw new ApiError(503, 'Payment services are temporarily unavailable', 'PAYMENT_SERVICE_UNAVAILABLE');
+  }
+
   if (!payment.transactionId) {
     throw new ApiError(400, 'Payment is missing the Razorpay payment ID');
   }
@@ -1102,6 +1106,10 @@ const processRefund = async ({ paymentId, action, reason }) => {
     .populate('courseId', 'title');
 
   if (action === 'approve' || action === 'retry') {
+    if (!razorpay) {
+      throw new ApiError(503, 'Payment services are temporarily unavailable', 'PAYMENT_SERVICE_UNAVAILABLE');
+    }
+
     payment.paymentStatus = 'refund_processing';
     payment.refundStatus = 'processing';
     payment.refundReason = reason || payment.refundReason || 'Admin approved full refund';

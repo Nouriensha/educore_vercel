@@ -14,14 +14,19 @@ const razorpayWebhook = asyncHandler(async (req, res) => {
   if (!signature) {
     throw new ApiError(400, 'Missing Razorpay signature');
   }
-  
-  const rawBody = JSON.stringify(req.body); // We stringify since the body parser already parsed it.
+
+  if (!Buffer.isBuffer(req.rawBody) || req.rawBody.length === 0) {
+    throw new ApiError(400, 'Missing raw webhook request body');
+  }
 
   try {
-    const result = await paymentService.handleWebhook(req.body, rawBody, signature);
+    const result = await paymentService.handleWebhook(req.body, req.rawBody, signature);
     res.status(200).json({ success: true, ...result });
   } catch (error) {
     console.error('[Razorpay Webhook Error]', error);
+    if (error instanceof ApiError) {
+      return res.status(error.statusCode).json({ success: false, message: error.message });
+    }
     // Even if it fails, we return 200 so Razorpay stops retrying aggressively if it's a validation fail, 
     // but standard practice is 400 for bad signature, 500 for server error.
     if (error.message.includes('Invalid webhook signature')) {

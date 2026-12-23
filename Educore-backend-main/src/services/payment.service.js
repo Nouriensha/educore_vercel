@@ -6,6 +6,7 @@ const Progress = require('../models/progress.model');
 const User = require('../models/user.model');
 const env = require('../config/env');
 const razorpay = require('../config/razorpay');
+const { ApiError } = require('../utils/errors');
 const { generateInvoicePdf } = require('../utils/pdf.util');
 const emailService = require('./email.service');
 
@@ -26,7 +27,7 @@ const validateWebhookSignature = (rawBody, signature, secret) => {
 const handleWebhook = async (reqBody, rawBody, signature) => {
   const webhookSecret = env.razorpay.webhookSecret;
   if (!webhookSecret) {
-    throw new Error('Webhook secret is not configured');
+    throw new ApiError(503, 'Payment services are temporarily unavailable', 'PAYMENT_SERVICE_UNAVAILABLE');
   }
 
   const isValid = validateWebhookSignature(rawBody, signature, webhookSecret);
@@ -353,7 +354,9 @@ const handleRefundEvent = async (reqBody) => {
 
 const verifyPaymentDirect = async ({ userId, courseId, razorpay_order_id, razorpay_payment_id, razorpay_signature }) => {
   const secret = env.razorpay.keySecret;
-  if (!secret) throw new Error('Razorpay secret key not configured');
+  if (!secret || !razorpay) {
+    throw new ApiError(503, 'Payment services are temporarily unavailable', 'PAYMENT_SERVICE_UNAVAILABLE');
+  }
 
   const generatedSignature = crypto
     .createHmac('sha256', secret)

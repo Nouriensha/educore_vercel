@@ -725,7 +725,11 @@ describe('Institutions Service Comprehensive Unit Tests', () => {
           razorpay_payment_id: 'pay_123',
           razorpay_signature: 'sig_123'
         })
-      ).rejects.toThrow('Razorpay secret key not configured');
+      ).rejects.toMatchObject({
+        statusCode: 503,
+        message: 'Payment services are temporarily unavailable',
+        code: 'PAYMENT_SERVICE_UNAVAILABLE'
+      });
 
       env.razorpay.keySecret = origSecret;
     });

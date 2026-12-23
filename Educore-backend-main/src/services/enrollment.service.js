@@ -48,11 +48,15 @@ const enrollCourse = async ({ userId, courseId, billingAddress, billingPhone }) 
   let razorpayOrder = null;
 
   if (!course.isFree && course.price > 0) {
+    const razorpay = require('../config/razorpay');
+    if (!razorpay) {
+      throw new ApiError(503, 'Payment services are temporarily unavailable', 'PAYMENT_SERVICE_UNAVAILABLE');
+    }
+
     enrollmentType = 'paid';
     paymentStatus = 'pending';
     status = 'pending_payment';
 
-    const razorpay = require('../config/razorpay');
     try {
       const orderOptions = {
         amount: Math.round(course.price * 100), // amount in paise

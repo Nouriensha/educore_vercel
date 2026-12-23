@@ -4,19 +4,18 @@ require('dotenv').config();
 
 const Razorpay = require('razorpay');
 
-const keyId = process.env.RAZORPAY_KEY_ID;
-const keySecret = process.env.RAZORPAY_KEY_SECRET;
+const keyId = process.env.RAZORPAY_KEY_ID?.trim();
+const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
 
-// Validate environment variables
+let razorpay = null;
+
 if (!keyId || !keySecret) {
-  console.error('❌ Razorpay credentials are missing in .env file');
-  process.exit(1);
+  console.warn('⚠️ Razorpay credentials are not configured. Payment services will be unavailable.');
+} else {
+  razorpay = new Razorpay({
+    key_id: keyId,
+    key_secret: keySecret,
+  });
 }
-
-// Create Razorpay instance
-const razorpay = new Razorpay({
-  key_id: keyId,
-  key_secret: keySecret,
-});
 
 module.exports = razorpay;

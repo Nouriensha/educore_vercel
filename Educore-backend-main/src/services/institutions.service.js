@@ -368,6 +368,10 @@ const enroll = async ({ userId, institutionId, idempotencyKey, requestMeta }) =>
   };
 
   // Create Razorpay Order
+  if (!razorpay) {
+    throw new ApiError(503, 'Payment services are temporarily unavailable', 'PAYMENT_SERVICE_UNAVAILABLE');
+  }
+
   let razorpayOrder = null;
   try {
     const orderOptions = {
@@ -665,7 +669,9 @@ const processPaymentSuccess = async ({ enrollmentRequest, transactionId, orderId
  */
 const verifyPaymentDirect = async ({ userId, requestId, razorpay_order_id, razorpay_payment_id, razorpay_signature, requestMeta }) => {
   const secret = env.razorpay.keySecret;
-  if (!secret) throw new Error('Razorpay secret key not configured');
+  if (!secret) {
+    throw new ApiError(503, 'Payment services are temporarily unavailable', 'PAYMENT_SERVICE_UNAVAILABLE');
+  }
 
   const generatedSignature = crypto
     .createHmac('sha256', secret)
